@@ -45,7 +45,7 @@ export default {
 		},
 		{
 			title: "Share your referral link",
-			text: 'Open Sales Agent and click your name. Click "Copy Referral Link" at the top and send it to people. When they apply online with it, the application is yours.',
+			text: 'Open Sales Agent and click your name. Click "Copy Referral Link" at the top and send it to people. When they apply online with it, the application is yours. New applicants can also choose your name on the form.',
 			image: {
 				file: "officer-referral-link.png",
 				alt: "Sales agent record with referral link",

@@ -21,3 +21,4 @@ See `plan.md` for the scope of each phase.
 | 15 | Review shows on the home page (`reviews.md`) | Done |
 | 16 | Review form and manager alert | Done |
 | 17 | User guide (`user-guide.md`) | Done |
+| 18 | Choose a loan officer (`commissions.md`) | Done |

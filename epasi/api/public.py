@@ -14,6 +14,11 @@ def get_loan_plans() -> list[dict]:
 	return frappe.get_all("Loan Plan", filters={"is_active": 1}, fields=PLAN_FIELDS, order_by="term_days")
 
 
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def get_loan_officers() -> list[dict]:
+	return SalesAgent.active_officers()
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=10, seconds=60 * 60)
 def submit_application(
@@ -28,6 +33,7 @@ def submit_application(
 	collateral_description: str | None = None,
 	estimated_value: float | None = None,
 	referral_code: str | None = None,
+	loan_officer: str | None = None,
 ) -> dict:
 	collateral_photos = CollateralPhotos(photos)
 	collateral_photos.validate()
@@ -40,7 +46,7 @@ def submit_application(
 		purpose=purpose,
 		collateral_description=collateral_description,
 		estimated_value=estimated_value,
-		sales_agent=SalesAgent.find_by_code(referral_code),
+		sales_agent=SalesAgent.find_by_code(referral_code) or SalesAgent.find_officer(loan_officer),
 	).insert(ignore_permissions=True)
 	collateral_photos.attach_to("Loan Application", application.name)
 	return {"name": application.name}

@@ -8,6 +8,7 @@ from frappe.utils import flt, get_url
 REFERRAL_PATH = "/epasi/apply?ref="
 DEFAULT_PORTS = {80, 443}
 AGENT_ROLES = {"Loan Officer": "Loan Officer", "Referrer": "Referrer"}
+ACTIVE_OFFICER = {"agent_type": "Loan Officer", "is_active": 1}
 
 
 class SalesAgent(Document):
@@ -45,6 +46,16 @@ class SalesAgent(Document):
 	def find_by_code(referral_code: str | None) -> str | None:
 		code = clean_code(referral_code)
 		return code and frappe.db.get_value("Sales Agent", {"referral_code": code, "is_active": 1})
+
+	@staticmethod
+	def active_officers() -> list[dict]:
+		return frappe.get_all(
+			"Sales Agent", filters=ACTIVE_OFFICER, fields=["name", "full_name"], order_by="full_name"
+		)
+
+	@staticmethod
+	def find_officer(name: str | None) -> str | None:
+		return name and frappe.db.get_value("Sales Agent", {"name": name, **ACTIVE_OFFICER})
 
 	@staticmethod
 	def for_user(user: str | None = None, agent_type: str | None = None) -> str | None:

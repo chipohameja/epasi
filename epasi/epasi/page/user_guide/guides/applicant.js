@@ -20,6 +20,7 @@ export default {
 				"Type your full name and your WhatsApp number.",
 				"Your NRC number and address help us, but you can leave them empty.",
 				"Choose a plan and type the amount you need.",
+				'Choose a loan officer if you know one, or leave "No preference". If someone already referred you, you stay with them.',
 				'Check the box "You will repay". It shows the total and the last day to pay.',
 			],
 			image: {

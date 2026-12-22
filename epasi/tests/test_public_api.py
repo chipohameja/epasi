@@ -1,7 +1,7 @@
 import frappe
 from frappe.tests import IntegrationTestCase
 
-from epasi.api.public import get_loan_plans, submit_application
+from epasi.api.public import get_loan_officers, get_loan_plans, submit_application
 from epasi.tests.utils import make_photo, make_sales_agent
 
 
@@ -62,3 +62,34 @@ class TestPublicApi(IntegrationTestCase):
 	def test_unknown_referral_code_is_ignored(self):
 		name = apply(whatsapp_number="0972000005", referral_code="NOBODY")
 		self.assertIsNone(frappe.db.get_value("Loan Application", name, "sales_agent"))
+
+	def test_get_loan_officers_returns_only_active_officers(self):
+		officer = self.make_agent("Themba Phiri", agent_type="Loan Officer")
+		inactive = self.make_agent("Bupe Zulu", agent_type="Loan Officer", is_active=0)
+		referrer = self.make_agent("Chanda Mwale")
+		officers = {row.name: row for row in get_loan_officers()}
+		self.assertEqual(officers[officer], {"name": officer, "full_name": "Themba Phiri"})
+		self.assertFalse({inactive, referrer} & officers.keys())
+
+	def test_chosen_officer_gets_application_and_borrower(self):
+		officer = self.make_agent("Themba Phiri", agent_type="Loan Officer")
+		name = apply(whatsapp_number="0972000006", loan_officer=officer)
+		self.assertEqual(frappe.db.get_value("Loan Application", name, "sales_agent"), officer)
+		self.assertEqual(frappe.db.get_value("Borrower", "260972000006", "sales_agent"), officer)
+
+	def test_referral_and_existing_agent_win_over_chosen_officer(self):
+		officer = self.make_agent("Themba Phiri", agent_type="Loan Officer")
+		referrer = self.make_agent("Chanda Mwale", referral_code="CHANDATEST")
+		for referral_code in ("CHANDATEST", None):
+			name = apply(whatsapp_number="0972000007", referral_code=referral_code, loan_officer=officer)
+			self.assertEqual(frappe.db.get_value("Loan Application", name, "sales_agent"), referrer)
+
+	def test_referrer_cannot_be_chosen_as_officer(self):
+		name = apply(whatsapp_number="0972000008", loan_officer=self.make_agent("Chanda Mwale"))
+		self.assertIsNone(frappe.db.get_value("Loan Application", name, "sales_agent"))
+
+	def make_agent(self, full_name: str, **fields) -> str:
+		frappe.set_user("Administrator")
+		agent = make_sales_agent(full_name, **fields).name
+		frappe.set_user("Guest")
+		return agent
