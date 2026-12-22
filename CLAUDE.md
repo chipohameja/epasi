@@ -45,4 +45,4 @@ Use agent-browser to test e2e
 
 ## Credentials
 
-The site is epasi.site:8000 (Administrator/frappeadmin)
+The site is epasi.site:8070 (Administrator/admin)
