@@ -16,6 +16,7 @@ def after_install():
 def set_default_currency():
 	frappe.db.set_value("Currency", CURRENCY, "enabled", 1)
 	frappe.db.set_single_value("System Settings", "currency", CURRENCY)
+	frappe.db.set_default("currency", CURRENCY)
 
 
 def create_loan_plans():
