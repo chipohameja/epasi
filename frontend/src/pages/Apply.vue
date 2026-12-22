@@ -36,6 +36,14 @@
           required
         />
         <FormControl v-model="form.purpose" type="select" label="Purpose" :options="purposes" />
+        <FormControl
+          v-if="officers.data?.length"
+          v-model="form.loan_officer"
+          type="select"
+          label="Loan officer"
+          description="Optional. If someone already referred you to us, you stay with them."
+          :options="officerOptions"
+        />
         <RepaymentPreview v-if="showPreview" :plan="selectedPlan" :amount="Number(form.amount)" />
       </section>
 
@@ -66,6 +74,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ErrorMessage, FormControl, useCall } from 'frappe-ui'
 import PhotoPicker from '@/components/PhotoPicker.vue'
 import RepaymentPreview from '@/components/RepaymentPreview.vue'
+import { useLoanOfficers } from '@/data/officers'
 import { formatMoney, useLoanPlans } from '@/data/plans'
 import { getReferral } from '@/utils/referral'
 
@@ -79,6 +88,7 @@ const form = reactive({
   loan_plan: useRoute().query.plan || '',
   amount: null,
   purpose: '',
+  loan_officer: '',
   collateral_description: '',
   estimated_value: null,
   photos: [],
@@ -86,6 +96,7 @@ const form = reactive({
 const formError = ref('')
 
 const plans = useLoanPlans()
+const officers = useLoanOfficers()
 
 const application = useCall({
   url: '/api/v2/method/epasi.api.public.submit_application',
@@ -100,6 +111,11 @@ const planOptions = computed(() =>
     value: plan.name,
   }))
 )
+
+const officerOptions = computed(() => [
+  { label: 'No preference', value: '' },
+  ...(officers.data || []).map((officer) => ({ label: officer.full_name, value: officer.name })),
+])
 
 const selectedPlan = computed(() => (plans.data || []).find((plan) => plan.name === form.loan_plan))
 

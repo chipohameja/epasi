@@ -23,6 +23,7 @@ Both earn commission on loans from the borrowers they bring in, when those loans
 | Loan without application | A loan created directly in Desk takes the borrower's agent when it is submitted. |
 | Manager override | The manager can change the agent on an application or borrower before the loan is submitted. |
 | Referral link | `https://<site>/epasi/apply?ref=<CODE>`. The code is made from the agent's first name (for example `MWILA`, then `MWILA2`), is unique, and the manager can edit it. |
+| Chosen officer | An applicant can choose an active loan officer on the form. The officer becomes the sales agent only if there is no valid referral code and the borrower has no agent. |
 | Link memory | The site saves the code in the visitor's browser for 30 days. A newer link replaces it. |
 | Inactive agent | An inactive agent's link is ignored. Earned commission is still paid. |
 | Walk-ins | An application created in Desk by a loan officer is linked to that officer, unless the borrower is already linked. |
@@ -116,3 +117,10 @@ The thinnest slice through every layer: a manager adds a referrer, a visitor app
 - Add a loan officer, a referrer and their records to the test data snapshot. The snapshot also keeps their users. **Generate Test Data** sets their password to `Epasi@2026test`:
   - `natasha@epasi.test`: loan officer Natasha Mulenga (Desk).
   - `bupe@epasi.test`: referrer Bupe Zulu (`/epasi/partner`).
+
+### Phase 18: Choose a loan officer
+
+- `get_loan_officers` and an optional "Loan officer" field on the apply form. The field is hidden when there are no active officers.
+- `submit_application` gets `loan_officer`.
+- Tests: only active officers are listed, the chosen officer gets the application, a referral or existing agent wins.
+- E2E: choose an officer as a guest and see the application under that officer.

@@ -38,6 +38,7 @@ The public form collects:
 - Loan plan
 - Amount (validated against the plan limits)
 - Loan purpose: Personal, Business, Asset Financing, Education
+- Loan officer (optional, see `commissions.md`)
 - Collateral description
 - Estimated collateral value
 - Collateral photos (1 to 5 images, max 5 MB each)
@@ -106,6 +107,7 @@ On submit, the controller locks the loan, splits the amount (interest first) and
 `epasi.api.public` holds guest methods, rate limited by `frappe.rate_limiter`:
 
 - `get_loan_plans()`: returns active plans with rate, term and limits.
+- `get_loan_officers()`: returns the name and full name of active loan officers.
 - `submit_application(**form, photos)`: validates input, finds or creates the Borrower, creates the Loan Application, and saves the photos as private files attached to it. Returns the application name.
 
 Photos go as base64 in the request. The method checks the count, size and image type before it saves them.
