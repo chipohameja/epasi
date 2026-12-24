@@ -130,7 +130,10 @@ const selectedPlan = computed(() => countryPlans.value.find((plan) => plan.name 
 const amountHint = computed(() => {
   const plan = selectedPlan.value
   return plan
-    ? `Between ${formatMoney(plan.minimum_amount, plan.currency)} and ${formatMoney(plan.maximum_amount, plan.currency)}`
+    ? `Between ${formatMoney(plan.minimum_amount, plan.currency)} and ${formatMoney(
+        plan.maximum_amount,
+        plan.currency
+      )}`
     : ''
 })
 

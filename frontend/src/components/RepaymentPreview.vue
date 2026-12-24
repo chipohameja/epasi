@@ -8,9 +8,9 @@
       by <strong class="text-ink-gray-9">{{ repayment.dueDate }}</strong>
     </p>
     <p class="mt-2 text-xs text-ink-gray-6">
-      {{ formatMoney(amount, plan.currency) }} borrowed + {{ formatMoney(repayment.interest, plan.currency) }} interest ({{
-        plan.interest_rate
-      }}% flat). No hidden fees. Due date counts from the day you receive the money.
+      {{ formatMoney(amount, plan.currency) }} borrowed +
+      {{ formatMoney(repayment.interest, plan.currency) }} interest ({{ plan.interest_rate }}%
+      flat). No hidden fees. Due date counts from the day you receive the money.
     </p>
   </div>
 </template>
