@@ -10,7 +10,7 @@ export const services = [
 ]
 
 export const contacts = [
-  { name: 'Pasi', role: 'Founder & CEO', whatsapp: '260972616440', phone: '+260 972 616 440' },
+  { name: 'Emmanuel Pasi Sialubala', role: 'Founder & CEO', whatsapp: '260972616440', phone: '+260 972 616 440' },
 ]
 
 export const email = 'epasimoneysolutions@gmail.com'
