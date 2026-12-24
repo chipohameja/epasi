@@ -19,7 +19,7 @@ LENDING_COUNTRIES = [
 	},
 ]
 LOAN_PLANS = [
-	{"plan_name": "2 Weeks", "interest_rate": 27, "term_days": 14},
+	{"plan_name": "2 Weeks", "interest_rate": 26, "term_days": 14},
 	{"plan_name": "1 Month", "interest_rate": 40, "term_days": 30},
 ]
 DEFAULT_LIMITS = {"minimum_amount": 100, "maximum_amount": 50000}

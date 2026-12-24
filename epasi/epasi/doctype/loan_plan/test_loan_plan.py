@@ -5,7 +5,7 @@ from frappe.tests import IntegrationTestCase
 class TestLoanPlan(IntegrationTestCase):
 	def test_seeded_plans(self):
 		self.assertEqual(
-			frappe.db.get_value("Loan Plan", "2 Weeks", ["interest_rate", "term_days"]), (27, 14)
+			frappe.db.get_value("Loan Plan", "2 Weeks", ["interest_rate", "term_days"]), (26, 14)
 		)
 		self.assertEqual(
 			frappe.db.get_value("Loan Plan", "1 Month", ["interest_rate", "term_days"]), (40, 30)

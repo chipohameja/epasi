@@ -9,7 +9,7 @@ from epasi.epasi.report.commission_summary import commission_summary
 from epasi.epasi.report.daily_operations import daily_operations
 from epasi.epasi.report.outstanding_loans import outstanding_loans
 from epasi.epasi.report.profit_summary import profit_summary
-from epasi.patches.v0_1 import add_currencies
+from epasi.patches.v0_1 import add_currencies, lower_two_week_rate
 from epasi.tests.utils import (
 	make_application,
 	make_expense,
@@ -57,7 +57,7 @@ class TestZarLoan(CurrencyTestCase):
 		totals = frappe.get_doc("Borrower", loan.borrower).currency_totals
 		self.assertEqual(
 			[(row.currency, row.total_borrowed, row.total_outstanding) for row in totals],
-			[("ZMW", 500, 635), ("ZAR", 1000, 1300)],
+			[("ZMW", 500, 630), ("ZAR", 1000, 1300)],
 		)
 
 
@@ -169,3 +169,12 @@ class TestAddCurrenciesPatch(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Loan", loan.name, "currency"), "ZMW")
 		borrower = frappe.get_doc("Borrower", loan.borrower)
 		self.assertEqual((borrower.country, borrower.currency_totals[0].currency), ("Zambia", "ZMW"))
+
+
+class TestLowerTwoWeekRatePatch(IntegrationTestCase):
+	def test_only_the_old_rate_changes(self):
+		self.addCleanup(frappe.db.set_value, "Loan Plan", "2 Weeks", "interest_rate", 26)
+		for old, new in ((27, 26), (22, 22)):
+			frappe.db.set_value("Loan Plan", "2 Weeks", "interest_rate", old)
+			lower_two_week_rate.execute()
+			self.assertEqual(frappe.db.get_value("Loan Plan", "2 Weeks", "interest_rate"), new)

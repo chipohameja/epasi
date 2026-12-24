@@ -41,11 +41,11 @@ class TestDashboardCards(IntegrationTestCase):
 		make_repayment(current.name, 300)
 		make_expense(50)
 		expected = {
-			"Total Outstanding": 1270 - 300 + 2540,
-			"Overdue Amount": 2540,
+			"Total Outstanding": 1260 - 300 + 2520,
+			"Overdue Amount": 2520,
 			"Lent This Month": 1000,
 			"Collected This Month": 300,
-			"Net Profit This Month": 270 - 50,
+			"Net Profit This Month": 260 - 50,
 		}
 		self.assertEqual(get_change(before, money_values()), expected)
 

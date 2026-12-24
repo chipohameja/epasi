@@ -54,9 +54,9 @@ export default {
 			],
 			image: { file: "manager-repayment.png", alt: "New loan repayment form" },
 			example: [
-				"Total due is K 2,540 (K 2,000 + K 540 interest).",
-				"The borrower pays K 1,000. The first K 540 pays the interest, K 460 pays the principal.",
-				"K 1,540 is still outstanding.",
+				"Total due is K 2,520 (K 2,000 + K 520 interest).",
+				"The borrower pays K 1,000. The first K 520 pays the interest, K 480 pays the principal.",
+				"K 1,520 is still outstanding.",
 			],
 			tip: "The loan closes by itself when the outstanding amount is zero. Each night the system marks unpaid loans past the due date as Overdue.",
 		},

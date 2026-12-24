@@ -14,7 +14,7 @@ The branding follows `references/epasi_banner.png`: gold on near-black, serif he
 | Topic | Decision |
 | --- | --- |
 | Applicant access | No login. A visitor submits a public form. Managers follow up on WhatsApp. |
-| Loan plans | A `Loan Plan` DocType. Seed "2 Weeks" (27%, 14 days) and "1 Month" (40%, 30 days). Managers can edit rates and limits. |
+| Loan plans | A `Loan Plan` DocType. Seed "2 Weeks" (26%, 14 days) and "1 Month" (40%, 30 days). Managers can edit rates and limits. |
 | Amount limits | Each plan has a minimum and maximum amount in the currency of the plan. |
 | Interest | Flat, charged once. Total due = principal × (1 + rate). No rollover, no late penalty. |
 | Rate snapshot | A loan copies the rate and term from its plan when it is created. Later plan changes do not affect it. |
