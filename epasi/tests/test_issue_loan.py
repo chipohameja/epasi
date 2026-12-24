@@ -27,5 +27,7 @@ class TestIssueLoan(IntegrationTestCase):
 		collateral = frappe.get_doc("Collateral", {"loan": loan.name})
 		self.assertEqual((collateral.status, collateral.description), ("Held", "Television"))
 		self.assertEqual(collateral.estimated_value, 2500)
-		photos = frappe.get_all("File", {"attached_to_doctype": "Collateral", "attached_to_name": collateral.name})
+		photos = frappe.get_all(
+			"File", {"attached_to_doctype": "Collateral", "attached_to_name": collateral.name}
+		)
 		self.assertEqual(len(photos), 1)

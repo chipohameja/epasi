@@ -39,6 +39,6 @@ import { contacts, whatsappLink } from '@/data/business'
 const props = defineProps({ application: { type: String, required: true } })
 const manager = contacts[0]
 const message = computed(
-  () => `Hello Epasi, my loan application reference is ${props.application}.`,
+  () => `Hello Epasi, my loan application reference is ${props.application}.`
 )
 </script>

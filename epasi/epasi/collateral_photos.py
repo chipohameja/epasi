@@ -59,6 +59,6 @@ def copy_photos(from_doctype: str, from_name: str, to_doctype: str, to_name: str
 		fields=["file_name", "file_url", "is_private"],
 	)
 	for file in files:
-		frappe.get_doc(doctype="File", attached_to_doctype=to_doctype, attached_to_name=to_name, **file).insert(
-			ignore_permissions=True
-		)
+		frappe.get_doc(
+			doctype="File", attached_to_doctype=to_doctype, attached_to_name=to_name, **file
+		).insert(ignore_permissions=True)

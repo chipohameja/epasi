@@ -33,5 +33,7 @@ class TestCollateralPhotos(IntegrationTestCase):
 			fields=["file_name", "is_private"],
 			order_by="file_name",
 		)
-		self.assertEqual([file.file_name for file in files], ["2 Weeks-collateral-1.jpeg", "2 Weeks-collateral-2.png"])
+		self.assertEqual(
+			[file.file_name for file in files], ["2 Weeks-collateral-1.jpeg", "2 Weeks-collateral-2.png"]
+		)
 		self.assertTrue(all(file.is_private for file in files))
