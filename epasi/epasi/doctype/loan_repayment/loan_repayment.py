@@ -14,7 +14,8 @@ class LoanRepayment(Document):
 		if loan.docstatus != 1 or loan.status == "Closed":
 			frappe.throw(_("Loan {0} is not open for repayment").format(loan.name))
 		if flt(self.amount) > flt(loan.outstanding):
-			frappe.throw(_("Amount is more than the outstanding balance of {0}").format(fmt_money(loan.outstanding)))
+			balance = fmt_money(loan.outstanding, currency=loan.currency)
+			frappe.throw(_("Amount is more than the outstanding balance of {0}").format(balance))
 		self.interest_portion = min(flt(self.amount), loan.interest_due)
 		self.principal_portion = flt(self.amount) - self.interest_portion
 

@@ -1,0 +1,115 @@
+{
+ "actions": [],
+ "autoname": "field:country",
+ "creation": "2026-12-24 08:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "country",
+  "column_break_country",
+  "currency",
+  "section_break_applicant",
+  "phone_code",
+  "phone_example",
+  "column_break_applicant",
+  "identity_label"
+ ],
+ "fields": [
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Country",
+   "options": "Country",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_country",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Loan plans in this currency belong to this country.",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_break_applicant",
+   "fieldtype": "Section Break",
+   "label": "Applicant Details"
+  },
+  {
+   "description": "Replaces the first 0 of a local number. Example: 260",
+   "fieldname": "phone_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Phone Code",
+   "reqd": 1
+  },
+  {
+   "description": "Shown on the application form. Example: 0972 616 440",
+   "fieldname": "phone_example",
+   "fieldtype": "Data",
+   "label": "Phone Example"
+  },
+  {
+   "fieldname": "column_break_applicant",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Example: NRC number",
+   "fieldname": "identity_label",
+   "fieldtype": "Data",
+   "label": "ID Number Label",
+   "reqd": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-24 08:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Epasi",
+ "name": "Lending Country",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Loan Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Loan Officer"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": []
+}

@@ -5,7 +5,13 @@ from frappe.utils import date_diff, today
 from epasi.epasi.report.daily_operations import daily_operations
 from epasi.epasi.report.outstanding_loans import outstanding_loans
 from epasi.epasi.report.profit_summary import profit_summary
-from epasi.tests.utils import make_application, make_expense, make_loan, make_loan_with_collateral, make_repayment
+from epasi.tests.utils import (
+	make_application,
+	make_expense,
+	make_loan,
+	make_loan_with_collateral,
+	make_repayment,
+)
 
 
 def sell_collateral(sale_date: str, sale_amount: float):
@@ -48,7 +54,7 @@ class TestProfitSummary(IntegrationTestCase):
 		make_expense(50, "2021-06-03")
 		make_expense(30, "2021-06-04")
 		sell_collateral("2021-06-04", 900)
-		columns, data, _message, _chart, summary = profit_summary.execute(
+		_columns, data, _message, _chart, summary = profit_summary.execute(
 			{"from_date": "2021-06-01", "to_date": "2021-06-30"}
 		)
 		self.assertEqual([row["net_profit"] for row in data], [220, 870])

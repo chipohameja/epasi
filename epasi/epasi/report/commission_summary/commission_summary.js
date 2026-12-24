@@ -1,5 +1,6 @@
 frappe.query_reports["Commission Summary"] = {
 	filters: [
+		epasi.currency_filter(),
 		{
 			fieldname: "from_date",
 			label: __("From Date"),

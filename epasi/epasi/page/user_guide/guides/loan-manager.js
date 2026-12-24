@@ -8,11 +8,11 @@ export default {
 		{
 			title: "Start with the Epasi home page",
 			text: 'Open the website address followed by "/login" (for example epasi.site/login) and sign in. The Epasi page shows what needs work today. Click a card to open the list behind it.',
-			image: { file: "manager-workspace.png", alt: "Epasi workspace with number cards" },
+			image: { file: "manager-workspace.png", alt: "Epasi workspace with the money table" },
 			steps: [
 				"Needs action today: pending applications, loans due today, overdue loans and reviews to check.",
-				"Money at a glance: money lent, money collected, profit and commission this month.",
-				"Trends: charts for the last weeks and months.",
+				"Money at a glance: money lent, money collected, profit and commission, with a column for each currency. Click an amount to open the list behind it.",
+				"Trends: charts for the last weeks and months. They start on ZMW. Click the filter button on a chart to choose ZAR.",
 			],
 		},
 		{
@@ -42,7 +42,7 @@ export default {
 				"Principal K 12,000 on the 1 Month plan (40%).",
 				"Interest K 4,800. Total due K 16,800, 30 days after the disbursement date.",
 			],
-			tip: "When you submit the loan, the system adds a Collateral record with status Held. The loan keeps its rate even if you change the plan later.",
+			tip: "When you submit the loan, the system adds a Collateral record with status Held. The loan keeps its rate even if you change the plan later. The plan also sets the currency, so a loan on a ZAR plan is repaid in rand.",
 		},
 		{
 			title: "Record a repayment",
@@ -75,7 +75,8 @@ export default {
 			steps: [
 				'Open Sales Agent and click "Add Sales Agent".',
 				"Type the name and WhatsApp number. Choose Referrer or Loan Officer.",
-				"Type the commission rate and the minimum principal. The minimum is the total of all loans the agent brings.",
+				"Type the commission rate.",
+				"Add a minimum principal for each currency. The minimum is the total of all loans the agent brings in that currency.",
 				'If they must sign in, choose their user account in "User". Ask the administrator to make the account first.',
 				'Click "Save". The referral code and link are made for you.',
 			],
@@ -83,6 +84,7 @@ export default {
 			example: [
 				"Rate 10%, minimum K 5,000: the agent earns once their loans add up to K 5,000 or more. Loans K 2,000 and K 3,000 both earn.",
 			],
+			tip: "An agent earns nothing on loans in a currency that is not in the list. Type 0 if every loan must earn. A change counts only for loans you give after it.",
 		},
 		{
 			title: "Pay commission",
@@ -103,7 +105,7 @@ export default {
 			steps: [
 				'Open Expense and click "Add Expense".',
 				"Choose the date and category: Transport, Airtime, Rent, Salaries or Other.",
-				'Type the amount and a short description. Click "Save".',
+				'Choose the currency, type the amount and a short description. Click "Save".',
 			],
 			image: { file: "manager-expense.png", alt: "New expense form" },
 			example: ['Transport, K 150: "Bus fare to collect collateral in Monze".'],
@@ -120,6 +122,18 @@ export default {
 			tip: "Until there are 3 published reviews, the home page fills the empty places with sample reviews.",
 		},
 		{
+			title: "Lend in another country",
+			text: "Each country has one currency. Zambia (ZMW) and South Africa (ZAR) are ready to use.",
+			steps: [
+				'Open Loan Plan and click "Add Loan Plan". Choose the currency, for example ZAR, and type the rate, term and limits.',
+				"Save it. The website shows a country button as soon as the country has an active plan.",
+				'For a new country, open Lending Country and click "Add Lending Country". Type the currency, phone code and the name of the ID number.',
+			],
+			image: { file: "manager-lending-country.png", alt: "Lending Country record" },
+			example: ["Plan name: 2 Weeks (ZAR). Currency: ZAR."],
+			tip: "You cannot change the currency of a saved plan. Make a new plan instead. The system never adds amounts in different currencies together.",
+		},
+		{
 			title: "Plans and reports",
 			text: 'Open Loan Plan to change a rate, term or amount limits. Untick "Active" to hide a plan from the website.',
 			image: { file: "manager-report.png", alt: "Profit Summary report" },
@@ -128,6 +142,7 @@ export default {
 				"Daily Operations: what happened on each day.",
 				"Outstanding Loans: who owes money and how much.",
 				"Commission Summary: earned, paid and unpaid commission per agent.",
+				"Each report shows one currency. Choose it in the first filter.",
 			],
 		},
 	],

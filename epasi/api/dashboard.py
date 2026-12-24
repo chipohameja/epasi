@@ -5,7 +5,6 @@ from frappe import _
 from frappe.utils import (
 	add_days,
 	add_months,
-	flt,
 	formatdate,
 	get_first_day,
 	get_first_day_of_week,
@@ -13,11 +12,12 @@ from frappe.utils import (
 	today,
 )
 
-from epasi.epasi.money import COLLECTED, COMMISSION_PAID, LENT, MoneySummary
+from epasi.api.money_table import UNPAID_STATUSES, MoneyTable, total_by_currency
+from epasi.epasi.doctype.lending_country.lending_country import DEFAULT_CURRENCY, LendingCountry
+from epasi.epasi.money import COLLECTED, LENT, MoneySummary
 from epasi.epasi.report.daily_operations.daily_operations import ACTIVITIES
 
 MANAGER_ROLES = ("Loan Manager", "System Manager")
-UNPAID_STATUSES = ["Active", "Overdue", "Defaulted"]
 
 
 def has_app_permission() -> bool:
@@ -34,10 +34,10 @@ def manager_only(method):
 	return wrapper
 
 
-def card(value, doctype: str, fieldtype: str = "Int", **route_options) -> dict:
+def card(value, doctype: str, **route_options) -> dict:
 	return {
 		"value": value,
-		"fieldtype": fieldtype,
+		"fieldtype": "Int",
 		"route": ["List", doctype],
 		"route_options": route_options,
 	}
@@ -45,17 +45,6 @@ def card(value, doctype: str, fieldtype: str = "Int", **route_options) -> dict:
 
 def count(doctype: str, filters: dict) -> int:
 	return frappe.db.count(doctype, filters)
-
-
-def total_outstanding(filters: dict) -> float:
-	rows = frappe.get_all(
-		"Loan", filters={"docstatus": 1, **filters}, fields=[{"SUM": "outstanding", "as": "total"}]
-	)
-	return flt(rows[0].total)
-
-
-def this_month() -> MoneySummary:
-	return MoneySummary(get_first_day(today()), today())
 
 
 @manager_only
@@ -80,43 +69,8 @@ def get_overdue_loans(filters=None) -> dict:
 
 
 @manager_only
-def get_overdue_amount(filters=None) -> dict:
-	return card(total_outstanding({"status": "Overdue"}), "Loan", "Currency", status="Overdue")
-
-
-@manager_only
-def get_total_outstanding(filters=None) -> dict:
-	value = total_outstanding({"status": ["in", UNPAID_STATUSES]})
-	return card(value, "Loan", "Currency", docstatus=1, status=["in", UNPAID_STATUSES])
-
-
-@manager_only
-def get_lent_this_month(filters=None) -> dict:
-	return card(LENT.total(get_first_day(today()), today()), "Loan", "Currency", docstatus=1)
-
-
-@manager_only
-def get_collected_this_month(filters=None) -> dict:
-	return card(COLLECTED.total(get_first_day(today()), today()), "Loan Repayment", "Currency", docstatus=1)
-
-
-@manager_only
-def get_net_profit_this_month(filters=None) -> dict:
-	return card(this_month().net_profit, "Expense", "Currency")
-
-
-@manager_only
-def get_unpaid_commissions(filters=None) -> dict:
-	rows = frappe.get_all(
-		"Commission", filters={"status": "Unpaid"}, fields=[{"SUM": "amount", "as": "total"}]
-	)
-	return card(flt(rows[0].total), "Commission", "Currency", status="Unpaid")
-
-
-@manager_only
-def get_commission_paid_this_month(filters=None) -> dict:
-	value = COMMISSION_PAID.total(get_first_day(today()), today())
-	return card(value, "Commission", "Currency", status="Paid")
+def get_money_table() -> dict:
+	return MoneyTable().as_dict()
 
 
 @manager_only
@@ -129,19 +83,32 @@ def get_chart(chart_name: str | None = None, **kwargs) -> dict:
 	}
 	if chart_name not in builders:
 		frappe.throw(_("Unknown chart {0}").format(chart_name))
-	return builders[chart_name]()
+	filters = frappe.parse_json(kwargs.get("filters")) or {}
+	return builders[chart_name](filters.get("currency") or DEFAULT_CURRENCY)
 
 
-def get_lent_vs_collected(weeks: int = 12) -> dict:
+def get_currency_marker(currency: str) -> list[dict]:
+	"""Names the currency on the chart. A legend keeps its old text when the filter changes."""
+	return [{"label": currency, "value": 0, "options": {"labelPos": "left"}}]
+
+
+def get_lent_vs_collected(currency: str, weeks: int = 12) -> dict:
 	week_starts = [add_days(get_first_day_of_week(today()), -7 * week) for week in reversed(range(weeks))]
-	lent = LENT.by_date(week_starts[0], today())
-	collected = COLLECTED.by_date(week_starts[0], today())
+	period = (week_starts[0], today(), currency)
+	lent, collected = LENT.by_date(*period), COLLECTED.by_date(*period)
 	return {
 		"labels": [formatdate(start, "dd MMM") for start in week_starts],
 		"datasets": [
-			{"name": _("Lent"), "values": [sum_week(lent, start) for start in week_starts]},
-			{"name": _("Collected"), "values": [sum_week(collected, start) for start in week_starts]},
+			{
+				"name": _("Lent"),
+				"values": [sum_week(lent, start) for start in week_starts],
+			},
+			{
+				"name": _("Collected"),
+				"values": [sum_week(collected, start) for start in week_starts],
+			},
 		],
+		"yMarkers": get_currency_marker(currency),
 	}
 
 
@@ -150,26 +117,32 @@ def sum_week(totals_by_date: dict, week_start) -> float:
 	return sum(amount for day, amount in totals_by_date.items() if week_start <= day <= week_end)
 
 
-def get_net_profit_by_month(months: int = 6) -> dict:
+def get_net_profit_by_month(currency: str, months: int = 6) -> dict:
 	month_starts = [get_first_day(today(), d_months=-month) for month in reversed(range(months))]
-	profits = [MoneySummary(start, get_last_day(start)).net_profit for start in month_starts]
+	profits = [MoneySummary(start, get_last_day(start), currency).net_profit for start in month_starts]
 	labels = [formatdate(start, "MMM yyyy") for start in month_starts]
-	return {"labels": labels, "datasets": [{"name": _("Net Profit"), "values": profits}]}
-
-
-def get_outstanding_by_status() -> dict:
-	statuses = UNPAID_STATUSES
-	values = [total_outstanding({"status": status}) for status in statuses]
 	return {
-		"labels": [_(status) for status in statuses],
+		"labels": labels,
+		"datasets": [{"name": _("Net Profit"), "values": profits}],
+		"yMarkers": get_currency_marker(currency),
+	}
+
+
+def get_outstanding_by_status(currency: str) -> dict:
+	values = [
+		total_by_currency("Loan", "outstanding", docstatus=1, status=status).get(currency, 0)
+		for status in UNPAID_STATUSES
+	]
+	return {
+		"labels": [f"{_(status)} ({currency})" for status in UNPAID_STATUSES],
 		"datasets": [{"name": _("Outstanding"), "values": values}],
 	}
 
 
-def get_loans_by_plan() -> dict:
+def get_loans_by_plan(currency: str) -> dict:
 	rows = frappe.get_all(
 		"Loan",
-		filters={"docstatus": 1},
+		filters={"docstatus": 1, "currency": currency},
 		fields=["loan_plan", {"COUNT": "*", "as": "loans"}],
 		group_by="loan_plan",
 		order_by="loan_plan",
@@ -180,27 +153,30 @@ def get_loans_by_plan() -> dict:
 
 @manager_only
 def get_today_summary() -> dict:
-	sections = [get_today_section(activity) for activity in ACTIVITIES]
-	return {"date": today(), "sections": sections, "month": get_month_comparison()}
+	return {
+		"date": today(),
+		"sections": [get_today_section(activity) for activity in ACTIVITIES],
+		"months": [get_month_comparison(currency) for currency in LendingCountry.currencies()],
+	}
 
 
 def get_today_section(activity) -> dict:
 	rows = activity.get_rows(today())
-	return {
-		"label": _(activity.label),
-		"count": len(rows),
-		"total": sum(row["amount"] for row in rows),
-		"rows": rows,
-	}
+	totals = {}
+	for row in rows:
+		totals[row["currency"]] = totals.get(row["currency"], 0) + row["amount"]
+	return {"label": _(activity.label), "count": len(rows), "totals": totals, "rows": rows}
 
 
-def get_month_comparison() -> dict:
+def get_month_comparison(currency: str) -> dict:
 	"""This month to date against the same days of last month."""
-	current = this_month()
-	previous = MoneySummary(get_first_day(today(), d_months=-1), add_months(today(), -1))
-	periods = [(summary.from_date, summary.to_date) for summary in (current, previous)]
+	periods = [
+		(get_first_day(today()), today(), currency),
+		(get_first_day(today(), d_months=-1), add_months(today(), -1), currency),
+	]
 	return {
+		"currency": currency,
 		"lent": [LENT.total(*period) for period in periods],
 		"collected": [COLLECTED.total(*period) for period in periods],
-		"net_profit": [current.net_profit, previous.net_profit],
+		"net_profit": [MoneySummary(*period).net_profit for period in periods],
 	}

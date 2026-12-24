@@ -18,16 +18,13 @@
   "section_break_commission",
   "commission_rate",
   "column_break_commission",
-  "minimum_principal",
+  "commission_minimums",
   "section_break_referral",
   "referral_code",
   "column_break_referral",
   "referral_link",
   "section_break_totals",
-  "commission_earned",
-  "column_break_totals",
-  "commission_paid",
-  "commission_unpaid"
+  "currency_totals"
  ],
  "fields": [
   {
@@ -62,11 +59,11 @@
    "options": "Phone"
   },
   {
+   "description": "Lets this agent sign in to see their referrals.",
    "fieldname": "user",
    "fieldtype": "Link",
    "label": "User",
-   "options": "User",
-   "description": "Lets this agent sign in to see their referrals."
+   "options": "User"
   },
   {
    "default": "1",
@@ -93,10 +90,11 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Loans must be more than this amount to earn commission.",
-   "fieldname": "minimum_principal",
-   "fieldtype": "Currency",
-   "label": "Minimum Principal"
+   "description": "The agent earns once their loans in a currency add up to its minimum. Loans in a currency that is not listed earn no commission.",
+   "fieldname": "commission_minimums",
+   "fieldtype": "Table",
+   "label": "Minimum Principal by Currency",
+   "options": "Commission Minimum"
   },
   {
    "fieldname": "section_break_referral",
@@ -127,35 +125,18 @@
    "label": "Commission Totals"
   },
   {
-   "fieldname": "commission_earned",
-   "fieldtype": "Currency",
-   "label": "Earned",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "column_break_totals",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "commission_paid",
-   "fieldtype": "Currency",
-   "label": "Paid",
-   "read_only": 1,
-   "no_copy": 1
-  },
-  {
-   "fieldname": "commission_unpaid",
-   "fieldtype": "Currency",
-   "label": "Unpaid",
-   "read_only": 1,
-   "no_copy": 1
+   "fieldname": "currency_totals",
+   "fieldtype": "Table",
+   "label": "Totals by Currency",
+   "no_copy": 1,
+   "options": "Commission Total",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-11 10:00:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Epasi",
  "name": "Sales Agent",
@@ -187,9 +168,9 @@
    "write": 1
   },
   {
-   "role": "Loan Officer",
+   "print": 1,
    "read": 1,
-   "print": 1
+   "role": "Loan Officer"
   }
  ],
  "row_format": "Dynamic",

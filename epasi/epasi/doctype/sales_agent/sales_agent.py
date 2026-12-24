@@ -2,8 +2,14 @@ import re
 from urllib.parse import urlsplit, urlunsplit
 
 import frappe
+from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt, get_url
+
+from epasi.epasi.doctype.lending_country.lending_country import (
+	DEFAULT_CURRENCY,
+	validate_lending_currency,
+)
 
 REFERRAL_PATH = "/epasi/apply?ref="
 DEFAULT_PORTS = {80, 443}
@@ -13,6 +19,9 @@ ACTIVE_OFFICER = {"agent_type": "Loan Officer", "is_active": 1}
 
 class SalesAgent(Document):
 	def validate(self):
+		if self.is_new():
+			self.add_default_minimum()
+		self.validate_minimums()
 		self.referral_code = clean_code(self.referral_code) or self.make_referral_code()
 		self.referral_link = make_referral_link(self.referral_code)
 
@@ -32,15 +41,27 @@ class SalesAgent(Document):
 			code = f"{base}{number}"
 		return code
 
+	def add_default_minimum(self):
+		if not self.commission_minimums:
+			self.append("commission_minimums", {"currency": DEFAULT_CURRENCY, "minimum_principal": 0})
+
+	def validate_minimums(self):
+		currencies = [row.currency for row in self.commission_minimums]
+		if len(currencies) != len(set(currencies)):
+			frappe.throw(_("Add only one minimum principal for each currency"))
+		for currency in currencies:
+			validate_lending_currency(currency)
+
+	def get_commission_terms(self, currency: str) -> tuple[float, float]:
+		"""Rate and minimum principal. The rate is 0 when the currency has no minimum."""
+		for row in self.commission_minimums:
+			if row.currency == currency:
+				return flt(self.commission_rate), flt(row.minimum_principal)
+		return 0, 0
+
 	def update_commission_totals(self):
-		totals = get_commission_totals(self.name)
-		self.db_set(
-			{
-				"commission_earned": totals["Paid"] + totals["Unpaid"],
-				"commission_paid": totals["Paid"],
-				"commission_unpaid": totals["Unpaid"],
-			}
-		)
+		self.set("currency_totals", get_commission_totals(self.name))
+		self.update_child_table("currency_totals")
 
 	@staticmethod
 	def find_by_code(referral_code: str | None) -> str | None:
@@ -65,14 +86,22 @@ class SalesAgent(Document):
 		return frappe.db.get_value("Sales Agent", filters)
 
 
-def get_commission_totals(sales_agent: str) -> dict:
+def get_commission_totals(sales_agent: str) -> list[dict]:
 	rows = frappe.get_all(
 		"Commission",
 		filters={"sales_agent": sales_agent},
-		fields=["status", {"SUM": "amount", "as": "total"}],
-		group_by="status",
+		fields=["currency", "status", {"SUM": "amount", "as": "total"}],
+		group_by="currency, status",
+		order_by="currency desc",
 	)
-	return {"Paid": 0, "Unpaid": 0} | {row.status: flt(row.total) for row in rows}
+	totals = {}
+	for row in rows:
+		total = totals.setdefault(
+			row.currency, {"currency": row.currency, "earned": 0, "paid": 0, "unpaid": 0}
+		)
+		total[row.status.lower()] = flt(row.total)
+		total["earned"] += flt(row.total)
+	return list(totals.values())
 
 
 def make_referral_link(code: str) -> str:

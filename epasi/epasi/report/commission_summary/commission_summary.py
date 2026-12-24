@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from epasi.epasi.doctype.lending_country.lending_country import DEFAULT_CURRENCY
+
 AMOUNTS = {"earned": _("Earned"), "paid": _("Paid"), "unpaid": _("Unpaid")}
 
 
@@ -11,13 +13,16 @@ def execute(filters=None):
 
 
 class CommissionSummary:
-	"""Per agent: commission earned and paid in the period, and what is still unpaid of it."""
+	"""Per agent: commission earned and paid in the period in one currency, and what is still unpaid of it."""
 
 	def __init__(self, filters: dict):
 		self.period = [getdate(filters.get("from_date")), getdate(filters.get("to_date"))]
 		if self.period[0] > self.period[1]:
 			frappe.throw(_("From Date must be before To Date"))
-		self.agent_filter = {"sales_agent": filters["sales_agent"]} if filters.get("sales_agent") else {}
+		self.currency = filters.get("currency") or DEFAULT_CURRENCY
+		self.base_filters = {"currency": self.currency}
+		if filters.get("sales_agent"):
+			self.base_filters["sales_agent"] = filters["sales_agent"]
 
 	def get_data(self) -> list[dict]:
 		earned = self.sum_by_agent({"earned_date": ["between", self.period]})
@@ -36,6 +41,7 @@ class CommissionSummary:
 			{
 				"sales_agent": agent,
 				"full_name": names.get(agent),
+				"currency": self.currency,
 				"earned": earned.get(agent, 0),
 				"paid": paid.get(agent, 0),
 				"unpaid": unpaid.get(agent, 0),
@@ -46,7 +52,7 @@ class CommissionSummary:
 	def sum_by_agent(self, filters: dict) -> dict:
 		rows = frappe.get_all(
 			"Commission",
-			filters={**self.agent_filter, **filters},
+			filters={**self.base_filters, **filters},
 			fields=["sales_agent", {"SUM": "amount", "as": "total"}],
 			group_by="sales_agent",
 		)
@@ -64,6 +70,6 @@ class CommissionSummary:
 			{"fieldname": "full_name", "label": _("Name"), "fieldtype": "Data", "width": 180},
 		]
 		return columns + [
-			{"fieldname": name, "label": label, "fieldtype": "Currency", "width": 140}
+			{"fieldname": name, "label": label, "fieldtype": "Currency", "options": "currency", "width": 140}
 			for name, label in AMOUNTS.items()
 		]

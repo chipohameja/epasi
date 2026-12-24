@@ -24,9 +24,13 @@
 
     <section aria-labelledby="rates-heading">
       <p id="rates-heading" class="eyebrow text-center">Our money rates</p>
-      <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-5">
+      <CountrySwitch class="mx-auto mt-4" />
+      <div
+        class="mt-4 grid gap-3 sm:gap-5"
+        :class="countryPlans.length > 1 ? 'grid-cols-2' : 'grid-cols-1'"
+      >
         <RouterLink
-          v-for="(plan, index) in plans.data || []"
+          v-for="(plan, index) in countryPlans"
           :key="plan.name"
           :to="{ name: 'Apply', query: { plan: plan.name } }"
           :aria-label="`Apply for the ${plan.name} plan`"
@@ -108,15 +112,16 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import logoUrl from '@images/epasi-logo.png'
+import CountrySwitch from '@/components/CountrySwitch.vue'
 import RateCard from '@/components/RateCard.vue'
 import ReviewCard from '@/components/ReviewCard.vue'
 import ReviewDialog from '@/components/ReviewDialog.vue'
 import { services } from '@/data/business'
-import { useLoanPlans } from '@/data/plans'
+import { useCountryPlans } from '@/data/country'
 import { fillReviewSlots, useReviews } from '@/data/reviews'
 
 const route = useRoute()
-const plans = useLoanPlans()
+const { countryPlans } = useCountryPlans()
 const reviews = useReviews()
 const reviewSlots = computed(() => fillReviewSlots(reviews.data))
 const reviewOpen = ref(Boolean(route.query.review))

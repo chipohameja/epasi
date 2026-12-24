@@ -3,9 +3,12 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import fmt_money
 
+from epasi.epasi.doctype.lending_country.lending_country import validate_lending_currency
+
 
 class LoanPlan(Document):
 	def validate(self):
+		validate_lending_currency(self.currency)
 		if self.minimum_amount > self.maximum_amount:
 			frappe.throw(_("Minimum Amount cannot be more than Maximum Amount"))
 
@@ -15,6 +18,8 @@ class LoanPlan(Document):
 		if not self.minimum_amount <= amount <= self.maximum_amount:
 			frappe.throw(
 				_("Amount for {0} must be between {1} and {2}").format(
-					self.name, fmt_money(self.minimum_amount), fmt_money(self.maximum_amount)
+					self.name,
+					fmt_money(self.minimum_amount, currency=self.currency),
+					fmt_money(self.maximum_amount, currency=self.currency),
 				)
 			)

@@ -42,7 +42,8 @@ class Review(Document):
 	@staticmethod
 	def create(application: str, whatsapp_number: str, stars: int, comment: str) -> "Review":
 		borrower = frappe.db.get_value("Loan Application", application, "borrower")
-		if not borrower or borrower != normalize_whatsapp_number(whatsapp_number):
+		country = frappe.db.get_value("Borrower", borrower, "country")
+		if not borrower or borrower != normalize_whatsapp_number(whatsapp_number, country):
 			frappe.throw(_("We could not find an application with this reference and WhatsApp number"))
 		return frappe.get_doc(
 			doctype="Review",

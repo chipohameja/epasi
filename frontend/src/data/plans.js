@@ -1,10 +1,5 @@
 import { useCall } from 'frappe-ui'
 
-const kwacha = new Intl.NumberFormat('en-ZM', {
-  style: 'currency',
-  currency: 'ZMW',
-  trailingZeroDisplay: 'stripIfInteger',
-})
 const longDate = new Intl.DateTimeFormat('en-GB', {
   weekday: 'short',
   day: 'numeric',
@@ -16,8 +11,14 @@ export function useLoanPlans() {
   return useCall({ url: '/api/v2/method/epasi.api.public.get_loan_plans', cacheKey: 'loan-plans' })
 }
 
-export function formatMoney(amount) {
-  return kwacha.format(amount || 0)
+// Kwacha is "K" in the Zambian locale, where other currencies need their own short symbol.
+export function formatMoney(amount, currency) {
+  return new Intl.NumberFormat('en-ZM', {
+    style: 'currency',
+    currency,
+    currencyDisplay: currency === 'ZMW' ? 'symbol' : 'narrowSymbol',
+    trailingZeroDisplay: 'stripIfInteger',
+  }).format(amount || 0)
 }
 
 export function getRepayment(plan, amount) {

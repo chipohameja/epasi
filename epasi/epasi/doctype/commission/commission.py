@@ -33,6 +33,7 @@ class Commission(Document):
 			doctype="Expense",
 			expense_date=today(),
 			category="Commission",
+			currency=self.currency,
 			amount=self.amount,
 			description=description,
 		)
@@ -72,10 +73,10 @@ class Commission(Document):
 def earns_commission(loan: Document) -> bool:
 	if not loan.sales_agent or flt(loan.commission_rate) <= 0 or loan.closed_without_commission:
 		return False
-	return get_agent_principal(loan.sales_agent) >= flt(loan.minimum_principal)
+	return get_agent_principal(loan.sales_agent, loan.currency) >= flt(loan.minimum_principal)
 
 
-def get_agent_principal(sales_agent: str) -> float:
-	filters = {"sales_agent": sales_agent, "docstatus": 1}
+def get_agent_principal(sales_agent: str, currency: str) -> float:
+	filters = {"sales_agent": sales_agent, "currency": currency, "docstatus": 1}
 	rows = frappe.get_all("Loan", filters=filters, fields=[{"SUM": "principal", "as": "total"}])
 	return flt(rows[0].total)

@@ -3,15 +3,21 @@ from frappe.rate_limiter import rate_limit
 
 from epasi.epasi.collateral_photos import CollateralPhotos
 from epasi.epasi.doctype.borrower.borrower import Borrower
+from epasi.epasi.doctype.lending_country.lending_country import LendingCountry
 from epasi.epasi.doctype.review.review import Review
 from epasi.epasi.doctype.sales_agent.sales_agent import SalesAgent
 
-PLAN_FIELDS = ["name", "interest_rate", "term_days", "minimum_amount", "maximum_amount"]
+PLAN_FIELDS = ["name", "currency", "interest_rate", "term_days", "minimum_amount", "maximum_amount"]
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 def get_loan_plans() -> list[dict]:
 	return frappe.get_all("Loan Plan", filters={"is_active": 1}, fields=PLAN_FIELDS, order_by="term_days")
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def get_lending_countries() -> list[dict]:
+	return LendingCountry.with_active_plans()
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
@@ -37,7 +43,8 @@ def submit_application(
 ) -> dict:
 	collateral_photos = CollateralPhotos(photos)
 	collateral_photos.validate()
-	borrower = Borrower.get_or_create(full_name, whatsapp_number, nrc_number, address)
+	country = LendingCountry.for_plan(loan_plan)
+	borrower = Borrower.get_or_create(full_name, whatsapp_number, nrc_number, address, country)
 	application = frappe.get_doc(
 		doctype="Loan Application",
 		borrower=borrower.name,

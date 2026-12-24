@@ -4,7 +4,7 @@ from frappe.utils import add_days, today
 
 from epasi.api import dashboard
 from epasi.epasi.doctype.commission.test_commission import make_agent_loan, repay_in_full
-from epasi.tests.utils import make_application, make_expense, make_loan, make_repayment
+from epasi.tests.utils import make_application, make_expense, make_loan, make_loan_plan, make_repayment
 
 
 def card_values() -> dict:
@@ -13,41 +13,68 @@ def card_values() -> dict:
 		"get_reviews_awaiting_approval",
 		"get_loans_due_today",
 		"get_overdue_loans",
-		"get_overdue_amount",
-		"get_total_outstanding",
-		"get_lent_this_month",
-		"get_collected_this_month",
-		"get_net_profit_this_month",
 	]
 	return {name: getattr(dashboard, name)()["value"] for name in cards}
 
 
+def money_values(currency: str = "ZMW") -> dict:
+	return {row["label"]: row["values"][currency] for row in dashboard.get_money_table()["rows"]}
+
+
+def get_change(before: dict, after: dict) -> dict:
+	return {name: value - before[name] for name, value in after.items() if value != before[name]}
+
+
 class TestDashboardCards(IntegrationTestCase):
-	def test_cards_follow_loans_repayments_and_expenses(self):
+	def test_cards_follow_loans(self):
 		before = card_values()
 		make_application(status="Pending")
+		make_loan(principal=2000, disbursement_date=add_days(today(), -20)).submit()
+		change = get_change(before, card_values())
+		self.assertEqual(change, {"get_pending_applications": 1, "get_overdue_loans": 1})
+
+	def test_money_table_follows_loans_repayments_and_expenses(self):
+		before = money_values()
 		current = make_loan(principal=1000)
 		current.submit()
-		late = make_loan(principal=2000, disbursement_date=add_days(today(), -20))
-		late.submit()
+		make_loan(principal=2000, disbursement_date=add_days(today(), -40)).submit()
 		make_repayment(current.name, 300)
 		make_expense(50)
-		change = {name: value - before[name] for name, value in card_values().items()}
-		self.assertEqual(change["get_pending_applications"], 1)
-		self.assertEqual(change["get_overdue_loans"], 1)
-		self.assertEqual(change["get_overdue_amount"], 2540)
-		self.assertEqual(change["get_total_outstanding"], 1270 - 300 + 2540)
-		self.assertEqual(change["get_collected_this_month"], 300)
-		self.assertEqual(change["get_net_profit_this_month"], 270 - 50)
+		expected = {
+			"Total Outstanding": 1270 - 300 + 2540,
+			"Overdue Amount": 2540,
+			"Lent This Month": 1000,
+			"Collected This Month": 300,
+			"Net Profit This Month": 270 - 50,
+		}
+		self.assertEqual(get_change(before, money_values()), expected)
 
-	def test_commission_cards(self):
+	def test_money_table_keeps_currencies_apart(self):
+		kwacha, rand = money_values("ZMW"), money_values("ZAR")
+		loan = make_loan(make_loan_plan().name, 1000)
+		loan.submit()
+		make_repayment(loan.name, 400)
+		make_expense(100, currency="ZAR")
+		expected = {
+			"Total Outstanding": 900,
+			"Lent This Month": 1000,
+			"Collected This Month": 400,
+			"Net Profit This Month": 200,
+		}
+		self.assertEqual(get_change(rand, money_values("ZAR")), expected)
+		self.assertEqual(money_values("ZMW"), kwacha)
+
+	def test_commission_figures(self):
 		loan = make_agent_loan()
 		repay_in_full(loan)
-		unpaid_before = dashboard.get_unpaid_commissions()["value"]
-		paid_before = dashboard.get_commission_paid_this_month()["value"]
+		before = money_values()
 		frappe.get_doc("Commission", {"loan": loan.name}).mark_paid()
-		self.assertEqual(dashboard.get_unpaid_commissions()["value"], unpaid_before - 720)
-		self.assertEqual(dashboard.get_commission_paid_this_month()["value"], paid_before + 720)
+		expected = {
+			"Unpaid Commissions": -720,
+			"Commission Paid This Month": 720,
+			"Net Profit This Month": -720,
+		}
+		self.assertEqual(get_change(before, money_values()), expected)
 
 	def test_loan_due_today(self):
 		before = dashboard.get_loans_due_today()["value"]
@@ -93,6 +120,14 @@ class TestDashboardCharts(IntegrationTestCase):
 			dict(zip(plans["labels"], plans["datasets"][0]["values"], strict=True))["1 Month"], plan_count + 1
 		)
 
+	def test_chart_shows_only_the_chosen_currency(self):
+		make_loan(make_loan_plan().name, 1000).submit()
+		plans = dashboard.get_chart("Loans by Plan", filters='{"currency": "ZAR"}')["labels"]
+		self.assertIn("2 Weeks (ZAR)", plans)
+		self.assertNotIn("2 Weeks (ZAR)", dashboard.get_chart("Loans by Plan")["labels"])
+		chart = dashboard.get_chart("Lent vs Collected", filters={"currency": "ZAR"})
+		self.assertEqual(chart["yMarkers"][0]["label"], "ZAR")
+
 	def test_unknown_chart_is_rejected(self):
 		self.assertRaises(frappe.ValidationError, dashboard.get_chart, "Nope")
 
@@ -107,4 +142,5 @@ class TestTodaySummary(IntegrationTestCase):
 		sections = {section["label"]: section for section in summary["sections"]}
 		self.assertIn(loan.name, [row["document"] for row in sections["Disbursement"]["rows"]])
 		self.assertIn(expense.name, [row["document"] for row in sections["Expense"]["rows"]])
-		self.assertEqual(set(summary["month"]), {"lent", "collected", "net_profit"})
+		self.assertEqual([month["currency"] for month in summary["months"]][:2], ["ZMW", "ZAR"])
+		self.assertIn("ZMW", sections["Disbursement"]["totals"])

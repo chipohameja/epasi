@@ -293,7 +293,7 @@ scheduler_events = {"daily": ["epasi.epasi.doctype.loan.loan.mark_overdue_loans"
 
 fixtures = [
 	{"dt": "Role", "filters": [["name", "in", ["Loan Manager", "Loan Officer", "Referrer"]]]},
-	{"dt": "Custom HTML Block", "filters": [["name", "=", "Epasi Today"]]},
+	{"dt": "Custom HTML Block", "filters": [["name", "in", ["Epasi Money", "Epasi Today"]]]},
 ]
 
 _agent_doctypes = ("Borrower", "Loan Application", "Loan", "Commission", "Sales Agent")

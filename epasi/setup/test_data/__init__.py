@@ -7,7 +7,10 @@ from frappe import _
 from frappe.model.naming import NamingSeries
 from frappe.utils.password import update_password
 
+from epasi.setup.install import LOAN_PLANS
+
 DOCTYPES = (
+	"Loan Plan",
 	"Borrower",
 	"Loan Application",
 	"Loan",
@@ -17,6 +20,23 @@ DOCTYPES = (
 	"Sales Agent",
 	"Commission",
 )
+# In delete order, with the records that can use each one. By then only real records are left.
+USED_BY = {
+	"Commission": (),
+	"Loan Repayment": (),
+	"Collateral": (),
+	"Expense": (),
+	"Loan": (("Loan Repayment", "loan"), ("Collateral", "loan"), ("Commission", "loan")),
+	"Loan Application": (("Loan", "loan_application"), ("Review", "loan_application")),
+	"Borrower": (("Loan Application", "borrower"), ("Loan", "borrower"), ("Collateral", "borrower")),
+	"Loan Plan": (("Loan Application", "loan_plan"), ("Loan", "loan_plan")),
+	"Sales Agent": (
+		("Borrower", "sales_agent"),
+		("Loan Application", "sales_agent"),
+		("Loan", "sales_agent"),
+	),
+	"User": (("Sales Agent", "user"),),
+}
 USER_PASSWORD = "Epasi@2026test"
 FOLDER = os.path.dirname(__file__)
 RECORDS_PATH = os.path.join(FOLDER, "records.json")
@@ -37,10 +57,25 @@ class TestData:
 		for record in self.records:
 			self.insert(record)
 
-	def clear(self):
-		for record in reversed(self.records):
-			if self.exists(record):
-				self.delete(record["doctype"], record["name"])
+	def clear(self) -> list[str]:
+		"""Gives the sample records that were kept because real records use them."""
+		kept = []
+		for doctype in USED_BY:
+			for name in self.get_existing(doctype):
+				if self.is_used(doctype, name):
+					kept.append(name)
+				else:
+					self.delete(doctype, name)
+		return kept
+
+	def get_existing(self, doctype: str) -> list[str]:
+		return [
+			record["name"] for record in self.records if record["doctype"] == doctype and self.exists(record)
+		]
+
+	@staticmethod
+	def is_used(doctype: str, name: str) -> bool:
+		return any(frappe.db.exists(user, {fieldname: name}) for user, fieldname in USED_BY[doctype])
 
 	def delete(self, doctype: str, name: str):
 		if frappe.db.get_value(doctype, name, "docstatus") == 1:
@@ -93,7 +128,8 @@ def export():
 
 
 def get_names(doctype: str) -> list[str]:
-	return frappe.get_all(doctype, pluck="name", order_by="creation")
+	seeded = [plan["plan_name"] for plan in LOAN_PLANS] if doctype == "Loan Plan" else []
+	return frappe.get_all(doctype, filters={"name": ["not in", seeded]}, pluck="name", order_by="creation")
 
 
 def get_record(doctype: str, name: str) -> dict:

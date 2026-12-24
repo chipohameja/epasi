@@ -4,7 +4,7 @@ from frappe.model.document import Document
 from frappe.utils import flt
 
 from epasi.epasi.collateral_photos import copy_photos
-from epasi.epasi.money import RECOVERY
+from epasi.epasi.doctype.lending_country.lending_country import validate_lending_currency
 
 NEXT_STATUSES = {
 	"With Borrower": ("Held", "Returned", "Forfeited"),
@@ -18,6 +18,7 @@ REQUIRED_LOAN_STATUS = {"Forfeited": "Defaulted", "Returned": "Closed"}
 
 class Collateral(Document):
 	def validate(self):
+		validate_lending_currency(self.currency)
 		if self.has_value_changed("status") and not self.is_new():
 			self.validate_status_change()
 		if self.status == "Sold" and (not self.sale_date or flt(self.sale_amount) <= 0):
@@ -29,7 +30,9 @@ class Collateral(Document):
 			frappe.throw(_("Collateral cannot move from {0} to {1}").format(previous, self.status))
 		loan_status = REQUIRED_LOAN_STATUS.get(self.status)
 		if self.loan and loan_status and frappe.db.get_value("Loan", self.loan, "status") != loan_status:
-			frappe.throw(_("Collateral can be {0} only when its loan is {1}").format(self.status, loan_status))
+			frappe.throw(
+				_("Collateral can be {0} only when its loan is {1}").format(self.status, loan_status)
+			)
 
 	@staticmethod
 	def create_from_loan(loan: Document) -> "Collateral":
@@ -52,7 +55,3 @@ class Collateral(Document):
 			collateral = frappe.get_doc("Collateral", name)
 			collateral.status = "Forfeited"
 			collateral.save()
-
-
-def get_recovery_income(from_date: str, to_date: str) -> float:
-	return RECOVERY.total(from_date, to_date)

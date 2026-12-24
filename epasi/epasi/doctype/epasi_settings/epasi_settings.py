@@ -15,5 +15,8 @@ class EpasiSettings(Document):
 	@frappe.whitelist()
 	def clear_test_data(self):
 		frappe.only_for("System Manager")
-		TestData().clear()
+		kept = TestData().clear()
 		frappe.msgprint(_("Test data cleared"), indicator="green", alert=True)
+		if kept:
+			message = _("These sample records were kept because other records use them: {0}")
+			frappe.msgprint(message.format(", ".join(kept)))

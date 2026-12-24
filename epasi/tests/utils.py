@@ -15,6 +15,21 @@ def make_photo(image_format: str = "JPEG") -> dict:
 	return {"content": "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()}
 
 
+def make_loan_plan(plan_name: str = "2 Weeks (ZAR)", currency: str = "ZAR"):
+	"""Gives a 14 day plan at 30%. Reuses the plan, because rollback happens after each test class."""
+	if frappe.db.exists("Loan Plan", plan_name):
+		return frappe.get_doc("Loan Plan", plan_name).update({"is_active": 1}).save()
+	return frappe.get_doc(
+		doctype="Loan Plan",
+		plan_name=plan_name,
+		currency=currency,
+		interest_rate=30,
+		term_days=14,
+		minimum_amount=100,
+		maximum_amount=50000,
+	).insert()
+
+
 def make_borrower(whatsapp_number: str = "0972000100") -> str:
 	return Borrower.get_or_create("Test Borrower", whatsapp_number).name
 
@@ -61,9 +76,15 @@ def make_loan_with_collateral() -> tuple:
 	return loan, frappe.get_doc("Collateral", {"loan": loan.name})
 
 
-def make_expense(amount: float, expense_date: str | None = None, category: str = "Transport"):
+def make_expense(
+	amount: float, expense_date: str | None = None, category: str = "Transport", currency: str = "ZMW"
+):
 	return frappe.get_doc(
-		doctype="Expense", amount=amount, expense_date=expense_date or today(), category=category
+		doctype="Expense",
+		amount=amount,
+		currency=currency,
+		expense_date=expense_date or today(),
+		category=category,
 	).insert()
 
 
@@ -74,8 +95,7 @@ def make_sales_agent(
 		doctype="Sales Agent",
 		full_name=full_name,
 		commission_rate=commission_rate,
-		minimum_principal=minimum_principal,
-		**fields,
+		**{"commission_minimums": [{"currency": "ZMW", "minimum_principal": minimum_principal}], **fields},
 	).insert()
 
 

@@ -24,7 +24,9 @@ class TestLoanRepayment(IntegrationTestCase):
 	def test_cancel_reverses_payment(self):
 		make_repayment(self.loan.name, 500).cancel()
 		self.loan.reload()
-		self.assertEqual((self.loan.interest_paid, self.loan.principal_paid, self.loan.outstanding), (0, 0, 1270))
+		self.assertEqual(
+			(self.loan.interest_paid, self.loan.principal_paid, self.loan.outstanding), (0, 0, 1270)
+		)
 
 	def test_full_payment_closes_loan(self):
 		make_repayment(self.loan.name, 1270)
@@ -45,4 +47,7 @@ class TestLoanRepayment(IntegrationTestCase):
 		loan.submit()
 		make_repayment(loan.name, 135)
 		borrower = frappe.get_doc("Borrower", loan.borrower)
-		self.assertEqual((borrower.total_borrowed, borrower.total_outstanding), (500, 500))
+		totals = [
+			(row.currency, row.total_borrowed, row.total_outstanding) for row in borrower.currency_totals
+		]
+		self.assertEqual(totals, [("ZMW", 500, 500)])
