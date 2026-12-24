@@ -2,8 +2,12 @@ frappe.ui.form.on("Loan", {
 	refresh(frm) {
 		epasi.add_whatsapp_button(frm);
 		if (frm.doc.docstatus !== 1) return;
-		if (frm.doc.status !== "Closed") add_repayment_button(frm);
-		if (["Active", "Overdue"].includes(frm.doc.status)) add_mark_defaulted_button(frm);
+		if (frm.doc.status !== "Closed" && frappe.model.can_create("Loan Repayment")) {
+			add_repayment_button(frm);
+		}
+		if (["Active", "Overdue"].includes(frm.doc.status) && frm.perm[0]?.write) {
+			add_mark_defaulted_button(frm);
+		}
 	},
 });
 

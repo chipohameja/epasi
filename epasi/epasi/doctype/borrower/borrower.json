@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "full_name",
+  "country",
   "column_break_contact",
   "whatsapp_number",
   "section_break_identity",
@@ -15,9 +16,7 @@
   "section_break_sales",
   "sales_agent",
   "section_break_loans",
-  "total_borrowed",
-  "column_break_loans",
-  "total_outstanding"
+  "currency_totals"
  ],
  "fields": [
   {
@@ -26,6 +25,17 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Full Name",
+   "reqd": 1
+  },
+  {
+   "default": "Zambia",
+   "description": "Sets the phone code and the type of ID number.",
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Country",
+   "options": "Lending Country",
    "reqd": 1
   },
   {
@@ -51,7 +61,7 @@
    "fieldname": "nrc_number",
    "fieldtype": "Data",
    "in_standard_filter": 1,
-   "label": "NRC Number"
+   "label": "NRC or ID Number"
   },
   {
    "fieldname": "column_break_identity",
@@ -80,24 +90,11 @@
    "label": "Loans"
   },
   {
-   "default": "0",
-   "fieldname": "total_borrowed",
-   "fieldtype": "Currency",
-   "label": "Total Borrowed",
+   "fieldname": "currency_totals",
+   "fieldtype": "Table",
+   "label": "Totals by Currency",
    "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "column_break_loans",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "total_outstanding",
-   "fieldtype": "Currency",
-   "in_list_view": 1,
-   "label": "Total Outstanding",
-   "no_copy": 1,
+   "options": "Borrower Total",
    "read_only": 1
   }
  ],
@@ -111,7 +108,7 @@
    "link_fieldname": "borrower"
   }
  ],
- "modified": "2026-11-11 10:00:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Epasi",
  "name": "Borrower",
@@ -143,29 +140,29 @@
    "write": 1
   },
   {
-   "role": "Loan Officer",
-   "read": 1,
    "create": 1,
-   "write": 1,
+   "print": 1,
+   "read": 1,
    "report": 1,
-   "print": 1
-  },
-  {
-   "role": "Loan Manager",
-   "permlevel": 1,
-   "read": 1,
-   "write": 1
-  },
-  {
-   "role": "System Manager",
-   "permlevel": 1,
-   "read": 1,
-   "write": 1
-  },
-  {
    "role": "Loan Officer",
+   "write": 1
+  },
+  {
    "permlevel": 1,
-   "read": 1
+   "read": 1,
+   "role": "Loan Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Loan Officer"
   }
  ],
  "row_format": "Dynamic",

@@ -8,6 +8,7 @@
  "engine": "InnoDB",
  "field_order": [
   "plan_name",
+  "currency",
   "interest_rate",
   "term_days",
   "column_break_terms",
@@ -25,6 +26,18 @@
    "label": "Plan Name",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "default": "ZMW",
+   "description": "Cannot be changed after the plan is saved.",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1,
+   "set_only_once": 1
   },
   {
    "fieldname": "interest_rate",
@@ -60,6 +73,7 @@
    "fieldname": "minimum_amount",
    "fieldtype": "Currency",
    "label": "Minimum Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -70,12 +84,13 @@
    "fieldname": "maximum_amount",
    "fieldtype": "Currency",
    "label": "Maximum Amount",
+   "options": "currency",
    "reqd": 1
   }
  ],
  "istable": 0,
  "links": [],
- "modified": "2026-11-11 10:00:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Epasi",
  "name": "Loan Plan",
@@ -107,8 +122,8 @@
    "write": 1
   },
   {
-   "role": "Loan Officer",
-   "read": 1
+   "read": 1,
+   "role": "Loan Officer"
   }
  ],
  "sort_field": "creation",

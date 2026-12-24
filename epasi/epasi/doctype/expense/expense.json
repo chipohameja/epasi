@@ -8,6 +8,7 @@
   "expense_date",
   "category",
   "column_break_amount",
+  "currency",
   "amount",
   "section_break_description",
   "description"
@@ -36,10 +37,21 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "ZMW",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
    "fieldname": "amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -53,7 +65,7 @@
   }
  ],
  "links": [],
- "modified": "2026-11-11 10:00:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Epasi",
  "name": "Expense",

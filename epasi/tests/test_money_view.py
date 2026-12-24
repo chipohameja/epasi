@@ -5,7 +5,13 @@ from frappe.utils import date_diff, today
 from epasi.epasi.report.daily_operations import daily_operations
 from epasi.epasi.report.outstanding_loans import outstanding_loans
 from epasi.epasi.report.profit_summary import profit_summary
-from epasi.tests.utils import make_application, make_expense, make_loan, make_loan_with_collateral, make_repayment
+from epasi.tests.utils import (
+	make_application,
+	make_expense,
+	make_loan,
+	make_loan_with_collateral,
+	make_repayment,
+)
 
 
 def sell_collateral(sale_date: str, sale_amount: float):
@@ -30,7 +36,7 @@ class TestOutstandingLoans(IntegrationTestCase):
 		make_repayment(closed.name, closed.outstanding)
 		rows = {row.name: row for row in outstanding_loans.execute({})[1]}
 		self.assertNotIn(closed.name, rows)
-		self.assertEqual(rows[late.name].outstanding, 1270)
+		self.assertEqual(rows[late.name].outstanding, 1260)
 		self.assertEqual(rows[late.name].days_overdue, date_diff(today(), "2021-05-15"))
 
 	def test_filters_by_status(self):
@@ -48,11 +54,11 @@ class TestProfitSummary(IntegrationTestCase):
 		make_expense(50, "2021-06-03")
 		make_expense(30, "2021-06-04")
 		sell_collateral("2021-06-04", 900)
-		columns, data, _message, _chart, summary = profit_summary.execute(
+		_columns, data, _message, _chart, summary = profit_summary.execute(
 			{"from_date": "2021-06-01", "to_date": "2021-06-30"}
 		)
-		self.assertEqual([row["net_profit"] for row in data], [220, 870])
-		self.assertEqual([item["value"] for item in summary], [270, 900, 80, 1090])
+		self.assertEqual([row["net_profit"] for row in data], [210, 870])
+		self.assertEqual([item["value"] for item in summary], [260, 900, 80, 1080])
 
 	def test_rejects_reversed_dates(self):
 		filters = {"from_date": "2021-06-30", "to_date": "2021-06-01"}

@@ -1,9 +1,11 @@
 import frappe
 from frappe import _
 
+from epasi.epasi.doctype.lending_country.lending_country import DEFAULT_CURRENCY
 from epasi.epasi.doctype.sales_agent.sales_agent import SalesAgent
 
-AGENT_FIELDS = ["full_name", "referral_link", "commission_earned", "commission_paid", "commission_unpaid"]
+AGENT_FIELDS = ["full_name", "referral_link"]
+TOTAL_FIELDS = ["currency", "earned", "paid", "unpaid"]
 
 
 @frappe.whitelist()
@@ -22,7 +24,13 @@ class PartnerSummary:
 
 	def as_dict(self) -> dict:
 		agent = frappe.db.get_value("Sales Agent", self.sales_agent, AGENT_FIELDS, as_dict=True)
-		return {**agent, "referrals": self.get_referrals()}
+		return {**agent, "totals": self.get_totals(), "referrals": self.get_referrals()}
+
+	def get_totals(self) -> list[dict]:
+		totals = frappe.get_all(
+			"Commission Total", filters={"parent": self.sales_agent}, fields=TOTAL_FIELDS, order_by="idx"
+		)
+		return totals or [{"currency": DEFAULT_CURRENCY, "earned": 0, "paid": 0, "unpaid": 0}]
 
 	def get_referrals(self) -> list[dict]:
 		applications = frappe.get_all(
@@ -47,9 +55,12 @@ class PartnerSummary:
 		rows = frappe.get_all(
 			"Commission",
 			filters={"loan": ["in", loans or [""]]},
-			fields=["loan", "amount", "status"],
+			fields=["loan", "currency", "amount", "status"],
 		)
-		return {row.loan: {"commission": row.amount, "commission_status": row.status} for row in rows}
+		return {
+			row.loan: {"commission": row.amount, "commission_status": row.status, "currency": row.currency}
+			for row in rows
+		}
 
 	def get_referral(self, application, loan: dict | None) -> dict:
 		loan = loan or {}
@@ -59,6 +70,7 @@ class PartnerSummary:
 			"status": loan.get("status") or application.status,
 			"commission": loan.get("commission", 0),
 			"commission_status": loan.get("commission_status"),
+			"currency": loan.get("currency"),
 		}
 
 

@@ -30,13 +30,16 @@
         </div>
       </section>
 
-      <section class="mt-6 grid grid-cols-3 gap-3" aria-label="Commission totals">
-        <div v-for="total in totals" :key="total.label" class="panel !p-4 text-center">
-          <p class="text-xs uppercase tracking-wider text-ink-gray-6">
-            {{ total.label }}
-          </p>
+      <section
+        v-for="total in agent.totals"
+        :key="total.currency"
+        class="mt-6 grid grid-cols-3 gap-3"
+        :aria-label="`Commission totals in ${total.currency}`"
+      >
+        <div v-for="label in totalLabels" :key="label" class="panel !p-4 text-center">
+          <p class="text-xs uppercase tracking-wider text-ink-gray-6">{{ label }}</p>
           <p class="mt-1 text-2xl font-semibold text-gold-light sm:text-4xl">
-            {{ formatMoney(total.value) }}
+            {{ formatMoney(total[label.toLowerCase()], total.currency) }}
           </p>
         </div>
       </section>
@@ -69,11 +72,7 @@ const summary = useCall({ url: '/api/v2/method/epasi.api.partner.get_partner_sum
 const agent = computed(() => summary.data)
 const copied = ref(false)
 
-const totals = computed(() => [
-  { label: 'Earned', value: agent.value.commission_earned },
-  { label: 'Paid', value: agent.value.commission_paid },
-  { label: 'Unpaid', value: agent.value.commission_unpaid },
-])
+const totalLabels = ['Earned', 'Paid', 'Unpaid']
 
 async function copyLink() {
   await navigator.clipboard.writeText(agent.value.referral_link)

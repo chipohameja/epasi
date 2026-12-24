@@ -16,6 +16,7 @@
   "section_break_item",
   "description",
   "column_break_item",
+  "currency",
   "estimated_value",
   "assessed_value",
   "section_break_sale",
@@ -84,22 +85,35 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "ZMW",
+   "fetch_from": "loan.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only_depends_on": "eval:doc.loan",
+   "reqd": 1
+  },
+  {
    "description": "Value given by the applicant",
    "fieldname": "estimated_value",
    "fieldtype": "Currency",
-   "label": "Estimated Value"
+   "label": "Estimated Value",
+   "options": "currency"
   },
   {
    "description": "Value set by the loan manager",
    "fieldname": "assessed_value",
    "fieldtype": "Currency",
-   "label": "Assessed Value"
+   "label": "Assessed Value",
+   "options": "currency"
   },
   {
+   "depends_on": "eval:doc.status == 'Sold'",
    "fieldname": "section_break_sale",
    "fieldtype": "Section Break",
-   "label": "Sale",
-   "depends_on": "eval:doc.status == 'Sold'"
+   "label": "Sale"
   },
   {
    "fieldname": "sale_date",
@@ -115,7 +129,8 @@
    "fieldname": "sale_amount",
    "fieldtype": "Currency",
    "label": "Sale Amount",
-   "mandatory_depends_on": "eval:doc.status == 'Sold'"
+   "mandatory_depends_on": "eval:doc.status == 'Sold'",
+   "options": "currency"
   },
   {
    "fieldname": "section_break_photos",
@@ -130,7 +145,7 @@
  ],
  "istable": 0,
  "links": [],
- "modified": "2026-11-10 18:00:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Epasi",
  "name": "Collateral",

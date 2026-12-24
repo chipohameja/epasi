@@ -1,5 +1,6 @@
 frappe.query_reports["Outstanding Loans"] = {
 	filters: [
+		epasi.currency_filter(),
 		{
 			fieldname: "status",
 			label: __("Status"),

@@ -6,19 +6,20 @@ export default {
 	sections: [
 		{
 			title: "Choose a plan",
-			text: "Open the home page. It shows our two plans. Tap a plan to start your application with that plan.",
+			text: "Open the home page. It shows our plans. If you see country buttons, tap your country first. Tap a plan to start your application with that plan.",
 			image: { file: "applicant-home.png", alt: "Home page with the plans", phone: true },
 			example: [
-				"2 Weeks plan: you pay 27% interest, once.",
+				"2 Weeks plan: you pay 26% interest, once.",
 				"1 Month plan: you pay 40% interest, once.",
 				"You can borrow from K 100 to K 50,000.",
+				"Plans in South Africa are in rand (R).",
 			],
 		},
 		{
 			title: "Fill in the form",
 			steps: [
 				"Type your full name and your WhatsApp number.",
-				"Your NRC number and address help us, but you can leave them empty.",
+				"Your ID number (NRC in Zambia) and address help us, but you can leave them empty.",
 				"Choose a plan and type the amount you need.",
 				'Choose a loan officer if you know one, or leave "No preference". If someone already referred you, you stay with them.',
 				'Check the box "You will repay". It shows the total and the last day to pay.',
@@ -30,8 +31,8 @@ export default {
 			},
 			example: [
 				"You borrow K 2,000 on the 2 Weeks plan.",
-				"Interest is K 2,000 × 27% = K 540.",
-				"You repay K 2,540 within 14 days.",
+				"Interest is K 2,000 × 26% = K 520.",
+				"You repay K 2,520 within 14 days.",
 			],
 		},
 		{

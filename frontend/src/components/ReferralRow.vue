@@ -9,7 +9,7 @@
     <div class="text-right">
       <Badge :label="referral.status" :theme="themes[referral.status] || 'gray'" />
       <p v-if="referral.commission_status" class="mt-1 text-base text-ink-gray-8">
-        {{ formatMoney(referral.commission) }} · {{ referral.commission_status }}
+        {{ formatMoney(referral.commission, referral.currency) }} · {{ referral.commission_status }}
       </p>
     </div>
   </li>

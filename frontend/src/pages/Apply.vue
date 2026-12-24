@@ -7,15 +7,16 @@
     <form class="mt-6 flex flex-col gap-5" @submit.prevent="submit">
       <section class="panel flex flex-col gap-4">
         <h2 class="text-3xl font-semibold">About you</h2>
+        <CountrySwitch />
         <FormControl v-model="form.full_name" label="Full name" required />
         <FormControl
           v-model="form.whatsapp_number"
           type="tel"
           label="WhatsApp number"
-          placeholder="0972 616 440"
+          :placeholder="country?.phone_example"
           required
         />
-        <FormControl v-model="form.nrc_number" label="NRC number" placeholder="123456/10/1" />
+        <FormControl v-model="form.nrc_number" :label="country?.identity_label || 'ID number'" />
         <FormControl v-model="form.address" label="Address or town" />
       </section>
 
@@ -31,7 +32,7 @@
         <FormControl
           v-model="form.amount"
           type="number"
-          label="Amount (ZMW)"
+          :label="`Amount (${currency})`"
           :description="amountHint"
           required
         />
@@ -56,7 +57,11 @@
           placeholder="For example: Samsung 55 inch TV, 2 years old"
           required
         />
-        <FormControl v-model="form.estimated_value" type="number" label="Estimated value (ZMW)" />
+        <FormControl
+          v-model="form.estimated_value"
+          type="number"
+          :label="`Estimated value (${currency})`"
+        />
         <PhotoPicker v-model="form.photos" />
       </section>
 
@@ -69,13 +74,15 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ErrorMessage, FormControl, useCall } from 'frappe-ui'
+import CountrySwitch from '@/components/CountrySwitch.vue'
 import PhotoPicker from '@/components/PhotoPicker.vue'
 import RepaymentPreview from '@/components/RepaymentPreview.vue'
+import { useCountryPlans } from '@/data/country'
 import { useLoanOfficers } from '@/data/officers'
-import { formatMoney, useLoanPlans } from '@/data/plans'
+import { formatMoney } from '@/data/plans'
 import { getReferral } from '@/utils/referral'
 
 const router = useRouter()
@@ -95,7 +102,8 @@ const form = reactive({
 })
 const formError = ref('')
 
-const plans = useLoanPlans()
+const { country, countryPlans, showCountryOfPlan } = useCountryPlans()
+const currency = computed(() => country.value?.currency || '')
 const officers = useLoanOfficers()
 
 const application = useCall({
@@ -106,7 +114,7 @@ const application = useCall({
 })
 
 const planOptions = computed(() =>
-  (plans.data || []).map((plan) => ({
+  countryPlans.value.map((plan) => ({
     label: `${plan.name} at ${plan.interest_rate}%`,
     value: plan.name,
   }))
@@ -117,12 +125,15 @@ const officerOptions = computed(() => [
   ...(officers.data || []).map((officer) => ({ label: officer.full_name, value: officer.name })),
 ])
 
-const selectedPlan = computed(() => (plans.data || []).find((plan) => plan.name === form.loan_plan))
+const selectedPlan = computed(() => countryPlans.value.find((plan) => plan.name === form.loan_plan))
 
 const amountHint = computed(() => {
   const plan = selectedPlan.value
   return plan
-    ? `Between ${formatMoney(plan.minimum_amount)} and ${formatMoney(plan.maximum_amount)}`
+    ? `Between ${formatMoney(plan.minimum_amount, plan.currency)} and ${formatMoney(
+        plan.maximum_amount,
+        plan.currency
+      )}`
     : ''
 })
 
@@ -130,6 +141,11 @@ const showPreview = computed(() => {
   const plan = selectedPlan.value
   const amount = Number(form.amount)
   return plan && amount >= plan.minimum_amount && amount <= plan.maximum_amount
+})
+
+showCountryOfPlan(form.loan_plan)
+watch(country, (_, previous) => {
+  if (previous && !selectedPlan.value) form.loan_plan = ''
 })
 
 const errorMessage = computed(

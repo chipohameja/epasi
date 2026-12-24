@@ -25,7 +25,7 @@ class TestPublicApi(IntegrationTestCase):
 
 	def test_get_loan_plans_returns_active_plans(self):
 		plans = {plan.name: plan for plan in get_loan_plans()}
-		self.assertEqual(plans["2 Weeks"].interest_rate, 27)
+		self.assertEqual(plans["2 Weeks"].interest_rate, 26)
 		self.assertEqual(plans["1 Month"].interest_rate, 40)
 
 	def test_guest_can_submit_application_with_collateral(self):

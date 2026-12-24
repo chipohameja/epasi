@@ -80,13 +80,13 @@ class TestCommission(IntegrationTestCase):
 	def test_mark_paid_records_expense_and_lowers_profit(self):
 		loan = make_agent_loan()
 		repay_in_full(loan)
-		profit_before = MoneySummary(today(), today()).net_profit
+		profit_before = MoneySummary(today(), today(), "ZMW").net_profit
 		commission = frappe.get_doc("Commission", {"loan": loan.name})
 		commission.mark_paid()
 		expense = frappe.get_doc("Expense", commission.expense)
 		self.assertEqual((commission.status, commission.paid_date), ("Paid", today()))
 		self.assertEqual((expense.category, expense.amount), ("Commission", 720))
-		self.assertEqual(MoneySummary(today(), today()).net_profit, profit_before - 720)
+		self.assertEqual(MoneySummary(today(), today(), "ZMW").net_profit, profit_before - 720)
 		self.assertRaises(frappe.ValidationError, commission.mark_paid)
 
 	def test_agent_totals_follow_commissions(self):
@@ -95,7 +95,7 @@ class TestCommission(IntegrationTestCase):
 		repay_in_full(first)
 		repay_in_full(second)
 		frappe.get_doc("Commission", {"loan": first.name}).mark_paid()
-		totals = frappe.db.get_value(
-			"Sales Agent", first.sales_agent, ["commission_earned", "commission_paid", "commission_unpaid"]
+		totals = frappe.get_doc("Sales Agent", first.sales_agent).currency_totals
+		self.assertEqual(
+			[(row.currency, row.earned, row.paid, row.unpaid) for row in totals], [("ZMW", 1440, 720, 720)]
 		)
-		self.assertEqual(totals, (1440, 720, 720))

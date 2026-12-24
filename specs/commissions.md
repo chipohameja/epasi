@@ -14,7 +14,7 @@ Both earn commission on loans from the borrowers they bring in, when those loans
 | Topic | Decision |
 | --- | --- |
 | Who | One `Sales Agent` DocType with a type: `Loan Officer` or `Referrer`. Only the Loan Manager adds them. |
-| Rate | Set on each sales agent: `commission_rate` (%) and `minimum_principal` (ZMW). Example: 15% once the agent's loans add up to K10,000. |
+| Rate | Set on each sales agent: `commission_rate` (%) and a minimum principal for each currency, see `currencies.md`. Example: 15% once the agent's loans add up to K10,000. |
 | Base | Commission = rate × interest paid on the loan. Nothing until the total principal of all the agent's submitted loans is at least the minimum. Then every repaid loan earns, also the loans that closed before the total got there. |
 | When earned | When the loan is Closed (fully repaid). A defaulted loan earns nothing. |
 | Rate snapshot | The loan copies the agent, rate and minimum when it is submitted. Later changes to the agent do not affect it. |
@@ -39,9 +39,9 @@ Both earn commission on loans from the borrowers they bring in, when those loans
 Named `AGT-{#####}`.
 
 - `agent_type` (Select: Loan Officer, Referrer), `full_name`, `whatsapp_number`, `user` (Link User), `is_active` (Check, default 1).
-- Commission section: `commission_rate` (Percent), `minimum_principal` (Currency).
+- Commission section: `commission_rate` (Percent), `commission_minimums` (Table).
 - Referral section: `referral_code` (Data, unique), `referral_link` (read only, shown with a copy button).
-- Totals section (read only): `commission_earned`, `commission_paid`, `commission_unpaid`.
+- Totals section (read only): `currency_totals` (Table, earned, paid and unpaid for each currency).
 
 Saving an agent with a `user` gives that user the `Loan Officer` or `Referrer` role.
 

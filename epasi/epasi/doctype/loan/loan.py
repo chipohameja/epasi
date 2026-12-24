@@ -21,9 +21,8 @@ class Loan(Document):
 	def before_submit(self):
 		self.sales_agent = self.sales_agent or frappe.db.get_value("Borrower", self.borrower, "sales_agent")
 		if self.sales_agent:
-			self.commission_rate, self.minimum_principal = frappe.db.get_value(
-				"Sales Agent", self.sales_agent, ["commission_rate", "minimum_principal"]
-			)
+			agent = frappe.get_doc("Sales Agent", self.sales_agent)
+			self.commission_rate, self.minimum_principal = agent.get_commission_terms(self.currency)
 
 	def on_submit(self):
 		if self.loan_application:

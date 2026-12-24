@@ -9,3 +9,5 @@ epasi.patches.v0_1.set_commission_earned_date
 epasi.patches.v0_1.fix_referral_link_port
 epasi.patches.v0_1.mark_loans_closed_without_commission
 epasi.patches.v0_1.set_default_currency
+epasi.patches.v0_1.add_currencies
+epasi.patches.v0_1.lower_two_week_rate

@@ -15,7 +15,8 @@ export default {
 			text: "Do this when a person comes to you and is not yet in the system.",
 			steps: [
 				'Open Borrower and click "Add Borrower".',
-				"Type the full name and WhatsApp number. Add the NRC number and address if you have them.",
+				"Type the full name and choose the country.",
+				"Type the WhatsApp number. Add the ID number and address if you have them.",
 				'Click "Save".',
 			],
 			image: { file: "officer-new-borrower.png", alt: "New borrower form" },
@@ -24,14 +25,14 @@ export default {
 				"WhatsApp number: 0975 456 789",
 				"NRC number: 234567/10/1",
 			],
-			tip: "Type the number as the person gives it. The system adds the country code 260.",
+			tip: "Type the number as the person gives it. The system adds the code of the country: 260 for Zambia, 27 for South Africa.",
 		},
 		{
 			title: "Enter a walk-in application",
 			steps: [
 				'Open Loan Application and click "Add Loan Application".',
 				"Choose the borrower. Start typing the name and pick it from the list.",
-				"Choose the loan plan, type the amount and the purpose.",
+				"Choose the loan plan, type the amount and the purpose. The plan sets the currency.",
 				"Describe the collateral and type its estimated value.",
 				'Click "Save".',
 				'Add photos of the collateral with the "+" next to "Attachments" on the right.',
@@ -54,7 +55,7 @@ export default {
 		},
 		{
 			title: "See your commission",
-			text: "Your Sales Agent record shows what you earned, what is paid and what is unpaid. Open Commission to see each one.",
+			text: "Your Sales Agent record shows what you earned, what is paid and what is unpaid, for each currency. Open Commission to see each one.",
 			example: [
 				"Your rate is 10% and your minimum is K 5,000.",
 				"A K 6,000 loan on the 1 Month plan pays K 2,400 interest.",

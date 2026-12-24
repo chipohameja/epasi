@@ -12,6 +12,7 @@
   "borrower",
   "borrower_name",
   "column_break_loan",
+  "currency",
   "outstanding",
   "section_break_payment",
   "payment_date",
@@ -62,11 +63,21 @@
    "fieldtype": "Column Break"
   },
   {
+   "fetch_from": "loan.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
    "fetch_from": "loan.outstanding",
    "fieldname": "outstanding",
    "fieldtype": "Currency",
    "label": "Outstanding Before Payment",
    "no_copy": 1,
+   "options": "currency",
    "read_only": 1
   },
   {
@@ -87,6 +98,7 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "reqd": 1
   },
   {
@@ -117,6 +129,7 @@
    "fieldtype": "Currency",
    "label": "Interest Portion",
    "no_copy": 1,
+   "options": "currency",
    "read_only": 1
   },
   {
@@ -128,6 +141,7 @@
    "fieldtype": "Currency",
    "label": "Principal Portion",
    "no_copy": 1,
+   "options": "currency",
    "read_only": 1
   },
   {
@@ -143,7 +157,7 @@
  "is_submittable": 1,
  "istable": 0,
  "links": [],
- "modified": "2026-11-10 18:00:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Epasi",
  "name": "Loan Repayment",

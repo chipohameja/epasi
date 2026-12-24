@@ -8,9 +8,8 @@ epasi.add_whatsapp_button = function (frm) {
 };
 
 epasi.render_photos = function (frm) {
-	const photos = frm
-		.get_docinfo()
-		.attachments.filter((file) => frappe.utils.is_image_file(file.file_url));
+	const attachments = frm.get_docinfo()?.attachments || [];
+	const photos = attachments.filter((file) => frappe.utils.is_image_file(file.file_url));
 	const thumbnails = photos.map(
 		(file) => `<a href="${file.file_url}" target="_blank">
 			<img src="${file.file_url}" style="height: 120px; border-radius: 8px; object-fit: cover;">
@@ -21,4 +20,22 @@ epasi.render_photos = function (frm) {
 			thumbnails.join("") || __("No photos")
 		}</div>`
 	);
+};
+
+epasi.lending_currency_query = function () {
+	return {
+		query: "epasi.epasi.doctype.lending_country.lending_country.search_lending_currencies",
+	};
+};
+
+epasi.currency_filter = function () {
+	return {
+		fieldname: "currency",
+		label: __("Currency"),
+		fieldtype: "Link",
+		options: "Currency",
+		default: "ZMW",
+		reqd: 1,
+		get_query: epasi.lending_currency_query,
+	};
 };

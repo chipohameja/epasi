@@ -18,6 +18,7 @@
   "paid_date",
   "expense",
   "section_break_amount",
+  "currency",
   "principal",
   "interest_paid",
   "column_break_amount",
@@ -72,24 +73,24 @@
   {
    "fieldname": "earned_date",
    "fieldtype": "Date",
+   "in_list_view": 1,
    "label": "Earned Date",
-   "read_only": 1,
-   "in_list_view": 1
+   "read_only": 1
   },
   {
+   "depends_on": "eval:doc.status=='Paid'",
    "fieldname": "paid_date",
    "fieldtype": "Date",
    "label": "Paid Date",
-   "read_only": 1,
-   "depends_on": "eval:doc.status=='Paid'"
+   "read_only": 1
   },
   {
+   "depends_on": "eval:doc.status=='Paid'",
    "fieldname": "expense",
    "fieldtype": "Link",
    "label": "Expense",
    "options": "Expense",
-   "read_only": 1,
-   "depends_on": "eval:doc.status=='Paid'"
+   "read_only": 1
   },
   {
    "fieldname": "section_break_amount",
@@ -97,15 +98,26 @@
    "label": "Amount"
   },
   {
+   "fetch_from": "loan.currency",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
    "fieldname": "principal",
    "fieldtype": "Currency",
    "label": "Principal",
+   "options": "currency",
    "read_only": 1
   },
   {
    "fieldname": "interest_paid",
    "fieldtype": "Currency",
    "label": "Interest Paid",
+   "options": "currency",
    "read_only": 1
   },
   {
@@ -123,6 +135,7 @@
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
+   "options": "currency",
    "read_only": 1
   }
  ],
@@ -130,7 +143,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-11 10:00:00.000000",
+ "modified": "2026-12-24 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "Epasi",
  "name": "Commission",
@@ -160,10 +173,10 @@
    "write": 1
   },
   {
-   "role": "Loan Officer",
+   "print": 1,
    "read": 1,
    "report": 1,
-   "print": 1
+   "role": "Loan Officer"
   }
  ],
  "row_format": "Dynamic",

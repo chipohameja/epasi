@@ -36,7 +36,7 @@ export default {
 				"Interest is K 12,000 × 40% = K 4,800.",
 				"When the loan is fully repaid, you earn K 4,800 × 15% = K 720.",
 			],
-			tip: "Some agents have a minimum: you earn only when all the loans you brought add up to that amount. A loan that is not repaid earns nothing. Ask the loan manager about your rate and minimum.",
+			tip: "Some agents have a minimum: you earn only when all the loans you brought in one currency add up to that amount. A loan that is not repaid earns nothing. Ask the loan manager about your rate and minimum.",
 		},
 		{
 			title: "Follow your referrals",

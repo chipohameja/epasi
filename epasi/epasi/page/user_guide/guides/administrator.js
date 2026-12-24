@@ -30,7 +30,7 @@ export default {
 			text: 'Open "Epasi Settings". Use these buttons to practise without real customers.',
 			steps: [
 				'"Generate Test Data" adds sample borrowers, applications, loans, repayments, collateral, agents and photos.',
-				'"Clear Test Data" deletes only those sample records. Real records stay.',
+				'"Clear Test Data" deletes only those sample records. Real records stay, and so does a sample record that a real record uses.',
 			],
 			image: { file: "admin-settings.png", alt: "Epasi Settings with test data buttons" },
 			example: [

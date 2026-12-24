@@ -2,8 +2,8 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
 
-from epasi.epasi.doctype.collateral.collateral import get_recovery_income
 from epasi.epasi.doctype.loan.loan import mark_overdue_loans
+from epasi.epasi.money import RECOVERY
 from epasi.tests.utils import make_loan, make_loan_with_collateral, make_repayment
 
 
@@ -48,11 +48,11 @@ class TestCollateralRecovery(IntegrationTestCase):
 
 	def test_sale_amount_counts_as_recovery(self):
 		self.loan.mark_defaulted()
-		before = get_recovery_income(today(), today())
+		before = RECOVERY.total(today(), today(), "ZMW")
 		self.collateral.reload()
 		self.collateral.update({"status": "Sold", "sale_date": today(), "sale_amount": 900})
 		self.collateral.save()
-		self.assertEqual(get_recovery_income(today(), today()), before + 900)
+		self.assertEqual(RECOVERY.total(today(), today(), "ZMW"), before + 900)
 
 	def test_collateral_returned_after_loan_closes(self):
 		self.collateral.status = "Returned"
