@@ -59,7 +59,7 @@ const sent = useCall({
 })
 
 const errorMessage = computed(
-  () => ratingError.value || sent.error?.message?.replace(/^\w+Error: /, ''),
+  () => ratingError.value || sent.error?.message?.replace(/^\w+Error: /, '')
 )
 
 function submit() {
